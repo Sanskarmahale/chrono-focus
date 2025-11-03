@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Study Clock & Music Player</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            color: white;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            transition: background 0.5s ease;
+        }
+
+        .container {
+            display: flex;
+            width: 100%;
+            height: 100vh;
+            padding: 20px;
+            gap: 20px;
+        }
+
+        /* Left Section - Clock & Pomodoro */
+        .left-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* Clock Section */
+        .clock-container {
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            flex: 1;
+        }
+
+        .date {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+            opacity: 0.8;
+        }
+
+        .time {
+            font-size: 6rem;
+            font-weight: 300;
+            margin-bottom: 20px;
+            text-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .session-info {
+            font-size: 1.5rem;
+            margin-bottom: 30px;
+            opacity: 0.7;
+        }
+
+        /* Pomodoro Timer */
+        .pomodoro-container {
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .pomodoro-title {
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+        }
+
+        .timer-display {
+            font-size: 3rem;
+            font-weight: 300;
+            margin: 15px 0;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .pomodoro-controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .pomodoro-controls button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .pomodoro-controls button:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .pomodoro-controls button.active {
+            background: #4a90e2;
+        }
+
+        .pomodoro-controls button i {
+            font-size: 1.2rem;
+        }
+
+        .pomodoro-settings {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 15px;
+        }
+
+        .time-setting {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .time-setting label {
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .time-setting input {
+            width: 60px;
+            padding: 5px;
+            border: none;
+            border-radius: 5px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            text-align: center;
+        }
+
+        /* Right Section - Player */
+        .right-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .player-container {
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .player-title {
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+        }
+
+        .url-input {
+            display: flex;
+            margin-bottom: 15px;
+        }
+
+        .url-input input {
+            flex: 1;
+            padding: 12px 15px;
+            border: none;
+            border-radius: 8px 0 0 8px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 1rem;
+        }
+
+        .url-input input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .url-input button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 0 8px 8px 0;
+            background: #4a90e2;
+            color: white;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+
+        .url-input button:hover {
+            background: #3a7bc8;
+        }
+
+        .video-container {
+            position: relative;
+            width: 100%;
+            height: 0;
+            padding-bottom: 56.25%; /* 16:9 aspect ratio */
+            margin-bottom: 15px;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #000;
+            flex-shrink: 0;
+        }
+
+        .video-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .audio-fallback {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: #1a1a1a;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .audio-fallback.hidden {
+            display: none;
+        }
+
+        .player-controls {
+            margin-top: auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .volume-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+        }
+
+        .volume-control input {
+            width: 100px;
+        }
+
+        .focus-control {
+            display: flex;
+            gap: 10px;
+        }
+
+        .focus-control button {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 5px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .focus-control button:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .focus-control button.active {
+            background: #4a90e2;
+        }
+
+        /* Session Status */
+        .session-status {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 10px 15px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            width: 100%;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: #4a90e2;
+            width: 0%;
+            transition: width 1s linear;
+        }
+
+        /* Focus Mode */
+        body.focus-mode {
+            background: #0a0a0a;
+        }
+
+        body.focus-mode .player-container,
+        body.focus-mode .pomodoro-container,
+        body.focus-mode .clock-container {
+            opacity: 0.2;
+            transition: opacity 0.3s;
+        }
+
+        body.focus-mode .player-container:hover,
+        body.focus-mode .pomodoro-container:hover,
+        body.focus-mode .clock-container:hover {
+            opacity: 1;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .container {
+                flex-direction: column;
+            }
+            
+            .left-section, .right-section {
+                flex: none;
+            }
+            
+            .right-section {
+                height: 50%;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .time {
+                font-size: 4rem;
+            }
+            
+            .date {
+                font-size: 1.5rem;
+            }
+            
+            .session-info {
+                font-size: 1.2rem;
+            }
+            
+            .player-container, .pomodoro-container, .clock-container {
+                padding: 15px;
+            }
+            
+            .timer-display {
+                font-size: 2.5rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .time {
+                font-size: 3rem;
+            }
+            
+            .date {
+                font-size: 1.2rem;
+            }
+            
+            .session-info {
+                font-size: 1rem;
+            }
+            
+            .url-input {
+                flex-direction: column;
+            }
+            
+            .url-input input {
+                border-radius: 8px;
+                margin-bottom: 10px;
+            }
+            
+            .url-input button {
+                border-radius: 8px;
+            }
+            
+            .pomodoro-controls {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .pomodoro-controls button {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .player-controls {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Left Section: Clock & Pomodoro -->
+        <div class="left-section">
+            <div class="clock-container">
+                <div class="date" id="date">Monday, January 1</div>
+                <div class="time" id="time">00:00:00</div>
+                <div class="session-info" id="session-info">Study Session</div>
+            </div>
+            
+            <div class="pomodoro-container">
+                <h2 class="pomodoro-title">Pomodoro Timer</h2>
+                <div class="timer-display" id="timer-display">25:00</div>
+                <div class="progress-container">
+                    <div class="progress-bar" id="progress-bar"></div>
+                </div>
+                <div class="pomodoro-controls">
+                    <button id="start-pomodoro">
+                        <i class="fas fa-play"></i> Start
+                    </button>
+                    <button id="pause-pomodoro">
+                        <i class="fas fa-pause"></i> Pause
+                    </button>
+                    <button id="reset-pomodoro">
+                        <i class="fas fa-redo"></i> Reset
+                    </button>
+                </div>
+                <div class="pomodoro-settings">
+                    <div class="time-setting">
+                        <label for="work-time">Work (min)</label>
+                        <input type="number" id="work-time" min="1" max="60" value="25">
+                    </div>
+                    <div class="time-setting">
+                        <label for="break-time">Break (min)</label>
+                        <input type="number" id="break-time" min="1" max="30" value="5">
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Right Section: YouTube Player -->
+        <div class="right-section">
+            <div class="player-container">
+                <h2 class="player-title">Study Music Player</h2>
+                
+                <div class="url-input">
+                    <input type="text" id="youtube-url" placeholder="Paste YouTube URL or Video ID here">
+                    <button id="load-video">Load</button>
+                </div>
+                
+                <div class="video-container">
+                    <iframe id="youtube-player" 
+                            src="about:blank"
+                            frameborder="0" 
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                            allowfullscreen>
+                    </iframe>
+                    <div class="audio-fallback hidden" id="audio-fallback">
+                        <i class="fas fa-headphones fa-3x" style="margin-bottom: 15px;"></i>
+                        <h3>Video cannot be embedded</h3>
+                        <p style="margin: 10px 0;">This video doesn't allow embedding, but you can still listen to the audio.</p>
+                        <button id="audio-only-btn" style="padding: 8px 15px; background: #4a90e2; color: white; border: none; border-radius: 5px; cursor: pointer;">
+                            Listen to Audio Only
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="player-controls">
+                    <div class="volume-control">
+                        <span>Volume:</span>
+                        <input type="range" id="volume-slider" min="0" max="100" value="50">
+                    </div>
+                    
+                    <div class="focus-control">
+                        <button id="focus-mode">
+                            <i class="fas fa-eye"></i> Focus Mode
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="session-status" id="session-status">
+            <i class="fas fa-clock"></i> Session: Work
+        </div>
+    </div>
+
+    <script>
+        // Clock functionality
+        function updateClock() {
+            const now = new Date();
+            
+            // Update time
+            const timeElement = document.getElementById('time');
+            timeElement.textContent = now.toLocaleTimeString();
+            
+            // Update date
+            const dateElement = document.getElementById('date');
+            dateElement.textContent = now.toLocaleDateString('en-US', { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            });
+        }
+
+        // Update clock immediately and then every second
+        updateClock();
+        setInterval(updateClock, 1000);
+
+        // Pomodoro Timer functionality
+        let timer;
+        let isRunning = false;
+        let isWorkTime = true;
+        let timeLeft = 25 * 60; // 25 minutes in seconds
+        let totalTime = 25 * 60;
+
+        const timerDisplay = document.getElementById('timer-display');
+        const startButton = document.getElementById('start-pomodoro');
+        const pauseButton = document.getElementById('pause-pomodoro');
+        const resetButton = document.getElementById('reset-pomodoro');
+        const workTimeInput = document.getElementById('work-time');
+        const breakTimeInput = document.getElementById('break-time');
+        const progressBar = document.getElementById('progress-bar');
+        const sessionStatus = document.getElementById('session-status');
+
+        function updateDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            timerDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            // Update progress bar
+            const progress = ((totalTime - timeLeft) / totalTime) * 100;
+            progressBar.style.width = `${progress}%`;
+            
+            // Update session status
+            sessionStatus.innerHTML = `<i class="fas fa-clock"></i> Session: ${isWorkTime ? 'Work' : 'Break'}`;
+        }
+
+        function startTimer() {
+            if (!isRunning) {
+                isRunning = true;
+                timer = setInterval(() => {
+                    timeLeft--;
+                    updateDisplay();
+                    
+                    if (timeLeft <= 0) {
+                        clearInterval(timer);
+                        isRunning = false;
+                        
+                        // Switch between work and break
+                        if (isWorkTime) {
+                            // Work session completed, start break
+                            isWorkTime = false;
+                            timeLeft = parseInt(breakTimeInput.value) * 60;
+                            totalTime = timeLeft;
+                            sessionStatus.innerHTML = `<i class="fas fa-coffee"></i> Break Time!`;
+                            
+                            // Play notification sound
+                            playNotification();
+                        } else {
+                            // Break completed, start work
+                            isWorkTime = true;
+                            timeLeft = parseInt(workTimeInput.value) * 60;
+                            totalTime = timeLeft;
+                            sessionStatus.innerHTML = `<i class="fas fa-desktop"></i> Back to Work!`;
+                            
+                            // Play notification sound
+                            playNotification();
+                        }
+                        
+                        updateDisplay();
+                    }
+                }, 1000);
+            }
+        }
+
+        function pauseTimer() {
+            clearInterval(timer);
+            isRunning = false;
+        }
+
+        function resetTimer() {
+            clearInterval(timer);
+            isRunning = false;
+            isWorkTime = true;
+            timeLeft = parseInt(workTimeInput.value) * 60;
+            totalTime = timeLeft;
+            updateDisplay();
+            sessionStatus.innerHTML = `<i class="fas fa-clock"></i> Session: Work`;
+        }
+
+        function playNotification() {
+            // Simple beep sound using Web Audio API
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.value = 800;
+                oscillator.type = 'sine';
+                
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 1);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 1);
+            } catch (e) {
+                console.log("Web Audio API not supported");
+            }
+        }
+
+        // Event listeners for Pomodoro controls
+        startButton.addEventListener('click', startTimer);
+        pauseButton.addEventListener('click', pauseTimer);
+        resetButton.addEventListener('click', resetTimer);
+
+        workTimeInput.addEventListener('change', function() {
+            if (!isRunning && isWorkTime) {
+                timeLeft = parseInt(this.value) * 60;
+                totalTime = timeLeft;
+                updateDisplay();
+            }
+        });
+
+        breakTimeInput.addEventListener('change', function() {
+            if (!isRunning && !isWorkTime) {
+                timeLeft = parseInt(this.value) * 60;
+                totalTime = timeLeft;
+                updateDisplay();
+            }
+        });
+
+        // YouTube player functionality
+        let currentVideoId = '';
+        
+        function extractVideoId(url) {
+            let videoId = '';
+            
+            // Handle different YouTube URL formats
+            if (url.includes('youtube.com/watch?v=')) {
+                videoId = url.split('v=')[1];
+                const ampersandPosition = videoId.indexOf('&');
+                if (ampersandPosition !== -1) {
+                    videoId = videoId.substring(0, ampersandPosition);
+                }
+            } else if (url.includes('youtu.be/')) {
+                videoId = url.split('youtu.be/')[1];
+                const questionMarkPosition = videoId.indexOf('?');
+                if (questionMarkPosition !== -1) {
+                    videoId = videoId.substring(0, questionMarkPosition);
+                }
+            } else if (url.match(/^[a-zA-Z0-9_-]{11}$/)) {
+                // Direct video ID
+                videoId = url;
+            }
+            
+            return videoId;
+        }
+
+        function loadYouTubeVideo(videoId) {
+            currentVideoId = videoId;
+            const iframe = document.getElementById('youtube-player');
+            const audioFallback = document.getElementById('audio-fallback');
+            
+            // Try to load the video with embed
+            const embedUrl = `https://www.youtube.com/embed/${videoId}?autoplay=1&enablejsapi=1`;
+            iframe.src = embedUrl;
+            
+            // Hide audio fallback initially
+            audioFallback.classList.add('hidden');
+            
+            // Check if embedding is allowed by trying to load the video
+            iframe.onload = function() {
+                // If the iframe loads successfully, the video should be playable
+                setTimeout(() => {
+                    // Check if the video is actually playable
+                    try {
+                        const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+                        // If we can access the document and it doesn't have error messages, it's working
+                        if (iframeDoc && iframeDoc.body) {
+                            const bodyText = iframeDoc.body.innerText || '';
+                            if (bodyText.includes('embed') && bodyText.includes('not allowed')) {
+                                showAudioFallback();
+                            }
+                        }
+                    } catch (e) {
+                        // Cross-origin restrictions - we can't check directly
+                        // The video might still be playing fine
+                    }
+                }, 2000);
+            };
+            
+            iframe.onerror = function() {
+                showAudioFallback();
+            };
+        }
+
+        function showAudioFallback() {
+            const audioFallback = document.getElementById('audio-fallback');
+            audioFallback.classList.remove('hidden');
+        }
+
+        function loadAudioOnly() {
+            // For audio-only, we can use YouTube's nocookie domain which has fewer restrictions
+            const iframe = document.getElementById('youtube-player');
+            const audioFallback = document.getElementById('audio-fallback');
+            
+            const embedUrl = `https://www.youtube-nocookie.com/embed/${currentVideoId}?autoplay=1&enablejsapi=1`;
+            iframe.src = embedUrl;
+            
+            audioFallback.classList.add('hidden');
+        }
+
+        document.getElementById('load-video').addEventListener('click', function() {
+            const urlInput = document.getElementById('youtube-url').value.trim();
+            
+            if (!urlInput) {
+                alert('Please enter a YouTube URL or Video ID');
+                return;
+            }
+            
+            const videoId = extractVideoId(urlInput);
+            
+            if (videoId) {
+                loadYouTubeVideo(videoId);
+            } else {
+                alert('Please enter a valid YouTube URL or Video ID');
+            }
+        });
+
+        // Audio-only fallback button
+        document.getElementById('audio-only-btn').addEventListener('click', loadAudioOnly);
+
+        // Volume control - visual only since we can't control YouTube volume via iframe
+        document.getElementById('volume-slider').addEventListener('input', function() {
+            // Note: Volume control via iframe requires YouTube API implementation
+            // This is a visual representation only
+            console.log('Volume set to:', this.value);
+        });
+
+        // Focus mode
+        document.getElementById('focus-mode').addEventListener('click', function() {
+            document.body.classList.toggle('focus-mode');
+            this.innerHTML = document.body.classList.contains('focus-mode') 
+                ? '<i class="fas fa-eye-slash"></i> Normal Mode' 
+                : '<i class="fas fa-eye"></i> Focus Mode';
+        });
+
+        // Allow pressing Enter to load video
+        document.getElementById('youtube-url').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                document.getElementById('load-video').click();
+            }
+        });
+
+        // Load a default study music video when page loads
+        window.addEventListener('load', function() {
+            // Default study music (lo-fi hip hop)
+            const defaultVideoId = 'jfKfPfyJRdk';
+            document.getElementById('youtube-url').value = 'https://www.youtube.com/watch?v=jfKfPfyJRdk';
+            loadYouTubeVideo(defaultVideoId);
+        });
+
+        // Initialize the display
+        updateDisplay();
+    </script>
+</body>
+</html>
